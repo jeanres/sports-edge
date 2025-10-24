@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  promotion: one
+  claimed_at: 2025-10-24 08:29:50
+  deposit_amount: 9.99
+  bonus_received: 9.99
+  status: MyString
+
+two:
+  user: two
+  promotion: two
+  claimed_at: 2025-10-24 08:29:50
+  deposit_amount: 9.99
+  bonus_received: 9.99
+  status: MyString

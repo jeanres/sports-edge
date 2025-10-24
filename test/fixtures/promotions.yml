@@ -1,0 +1,25 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  promotion_type: MyString
+  min_deposit: 9.99
+  bonus_amount: 9.99
+  bonus_percentage: 1
+  max_bonus: 9.99
+  active: false
+  start_date: 2025-10-24 08:29:45
+  end_date: 2025-10-24 08:29:45
+
+two:
+  title: MyString
+  description: MyText
+  promotion_type: MyString
+  min_deposit: 9.99
+  bonus_amount: 9.99
+  bonus_percentage: 1
+  max_bonus: 9.99
+  active: false
+  start_date: 2025-10-24 08:29:45
+  end_date: 2025-10-24 08:29:45

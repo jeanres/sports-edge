@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  sport: MyString
+  home_team: MyString
+  away_team: MyString
+  start_time: 2025-10-24 08:05:08
+  status: MyString
+  home_score: 1
+  away_score: 1
+
+two:
+  sport: MyString
+  home_team: MyString
+  away_team: MyString
+  start_time: 2025-10-24 08:05:08
+  status: MyString
+  home_score: 1
+  away_score: 1

@@ -1,0 +1,87 @@
+<div class="min-h-screen bg-slate-900">
+  <%= render 'admin/shared/header' %>
+  
+  <main class="w-full px-8 py-8">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-white mb-2">Bets Management</h1>
+      <p class="text-slate-400">Monitor all betting activity across the platform</p>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <p class="text-slate-400 text-sm mb-2">Total Bets</p>
+        <p class="text-3xl font-bold text-white"><%= @total_bets %></p>
+      </div>
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <p class="text-slate-400 text-sm mb-2">Pending</p>
+        <p class="text-3xl font-bold text-yellow-400"><%= @pending_bets %></p>
+      </div>
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <p class="text-slate-400 text-sm mb-2">Total Wagered</p>
+        <p class="text-2xl font-bold text-blue-400">$<%= number_with_precision(@total_wagered, precision: 2) %></p>
+      </div>
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <p class="text-slate-400 text-sm mb-2">Total Payouts</p>
+        <p class="text-2xl font-bold text-red-400">$<%= number_with_precision(@total_payouts, precision: 2) %></p>
+      </div>
+    </div>
+
+    <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-slate-900/50">
+            <tr>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">User</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Event</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Selection</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Odds</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Amount</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Potential Win</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Placed</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700">
+            <% @bets.each do |bet| %>
+              <tr class="hover:bg-slate-900/30 transition-colors">
+                <td class="px-6 py-4 text-sm text-slate-300">
+                  <%= bet.user.email %>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="font-semibold text-white text-sm">
+                    <%= bet.odd.market.event.home_team %> vs <%= bet.odd.market.event.away_team %>
+                  </div>
+                  <div class="text-xs text-slate-400"><%= bet.odd.market.name %></div>
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-300">
+                  <%= bet.odd.name %>
+                </td>
+                <td class="px-6 py-4 text-sm font-semibold text-blue-400">
+                  <%= number_with_precision(bet.odd.value, precision: 2) %>
+                </td>
+                <td class="px-6 py-4 text-sm font-semibold text-white">
+                  $<%= number_with_precision(bet.amount, precision: 2) %>
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-300">
+                  $<%= number_with_precision(bet.amount * bet.odd.value, precision: 2) %>
+                </td>
+                <td class="px-6 py-4">
+                  <% if bet.status == "won" %>
+                    <span class="px-2 py-1 rounded text-xs font-bold bg-green-500/20 text-green-400">Won</span>
+                  <% elsif bet.status == "lost" %>
+                    <span class="px-2 py-1 rounded text-xs font-bold bg-red-500/20 text-red-400">Lost</span>
+                  <% else %>
+                    <span class="px-2 py-1 rounded text-xs font-bold bg-yellow-500/20 text-yellow-400">Pending</span>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-400">
+                  <%= time_ago_in_words(bet.created_at) %> ago
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
