@@ -44,6 +44,7 @@ RUN bundle install && \
     bundle exec bootsnap precompile -j 1 --gemfile
 
 # Copy application code
+# Cache bust: 2025-05-14T10:30:00
 COPY . .
 
 # Precompile bootsnap code for faster boot times.
