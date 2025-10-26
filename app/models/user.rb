@@ -16,7 +16,7 @@ class User < ApplicationRecord
   after_update :broadcast_balance_update, if: -> { saved_change_to_balance? }
 
   def active_bet_slip
-    bet_slips.active.first_or_create
+    bet_slips.active.first_or_create(user: self)
   end
 
   def can_place_bet?(amount)
