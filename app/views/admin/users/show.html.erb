@@ -1,0 +1,215 @@
+<div class="min-h-screen bg-slate-900">
+  <%= render 'admin/shared/header' %>
+  
+  <main class="w-full px-8 py-8">
+    <div class="mb-8">
+      <%= link_to admin_users_path, class: "inline-flex items-center text-slate-400 hover:text-white mb-4 transition-colors" do %>
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Back to Users
+      <% end %>
+      
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white font-bold text-2xl">
+          <%= @user.email[0].upcase %>
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold text-white"><%= @user.email %></h1>
+          <p class="text-slate-400">Joined <%= time_ago_in_words(@user.created_at) %> ago</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-4 gap-6 mb-8">
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <p class="text-slate-400 text-sm mb-2">Current Balance</p>
+        <p class="text-2xl font-bold text-green-400"><%= number_to_currency(@user.balance, precision: 2) %></p>
+      </div>
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <p class="text-slate-400 text-sm mb-2">Total Bets</p>
+        <p class="text-2xl font-bold text-white"><%= @stats[:total_bets] %></p>
+      </div>
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <p class="text-slate-400 text-sm mb-2">Win Rate</p>
+        <p class="text-2xl font-bold text-white"><%= @stats[:win_rate] %>%</p>
+      </div>
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <p class="text-slate-400 text-sm mb-2">Total Wagered</p>
+        <p class="text-2xl font-bold text-white"><%= number_to_currency(@stats[:total_wagered], precision: 2) %></p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-6 mb-8">
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <h2 class="text-xl font-bold text-white mb-4">Current Usage</h2>
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-slate-400">Today's Bets</span>
+              <span class="text-white font-semibold"><%= number_to_currency(@stats[:total_bets_today], precision: 2) %></span>
+            </div>
+            <% if @user.daily_bet_limit.present? %>
+              <div class="w-full bg-slate-700 rounded-full h-2">
+                <div class="bg-green-500 h-2 rounded-full" style="width: <%= [ (@stats[:total_bets_today] / @user.daily_bet_limit * 100).round, 100 ].min %>%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Limit: <%= number_to_currency(@user.daily_bet_limit, precision: 2) %></p>
+            <% else %>
+              <p class="text-xs text-slate-500">No limit set</p>
+            <% end %>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-slate-400">This Week's Bets</span>
+              <span class="text-white font-semibold"><%= number_to_currency(@stats[:total_bets_week], precision: 2) %></span>
+            </div>
+            <% if @user.weekly_bet_limit.present? %>
+              <div class="w-full bg-slate-700 rounded-full h-2">
+                <div class="bg-green-500 h-2 rounded-full" style="width: <%= [ (@stats[:total_bets_week] / @user.weekly_bet_limit * 100).round, 100 ].min %>%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Limit: <%= number_to_currency(@user.weekly_bet_limit, precision: 2) %></p>
+            <% else %>
+              <p class="text-xs text-slate-500">No limit set</p>
+            <% end %>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-slate-400">This Month's Bets</span>
+              <span class="text-white font-semibold"><%= number_to_currency(@stats[:total_bets_month], precision: 2) %></span>
+            </div>
+            <% if @user.monthly_bet_limit.present? %>
+              <div class="w-full bg-slate-700 rounded-full h-2">
+                <div class="bg-green-500 h-2 rounded-full" style="width: <%= [ (@stats[:total_bets_month] / @user.monthly_bet_limit * 100).round, 100 ].min %>%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Limit: <%= number_to_currency(@user.monthly_bet_limit, precision: 2) %></p>
+            <% else %>
+              <p class="text-xs text-slate-500">No limit set</p>
+            <% end %>
+          </div>
+
+          <div class="pt-4 border-t border-slate-700">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400">Session Duration</span>
+              <span class="text-white font-semibold"><%= @stats[:session_duration] %> min</span>
+            </div>
+            <% if @user.session_time_limit.present? %>
+              <p class="text-xs text-slate-500 mt-1">Limit: <%= @user.session_time_limit %> minutes</p>
+            <% else %>
+              <p class="text-xs text-slate-500 mt-1">No limit set</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <h2 class="text-xl font-bold text-white mb-4">Loss Tracking</h2>
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-slate-400">Today's Net Loss</span>
+              <span class="text-red-400 font-semibold"><%= number_to_currency(@stats[:net_loss_today], precision: 2) %></span>
+            </div>
+            <% if @user.daily_loss_limit.present? %>
+              <div class="w-full bg-slate-700 rounded-full h-2">
+                <div class="bg-red-500 h-2 rounded-full" style="width: <%= [ (@stats[:net_loss_today] / @user.daily_loss_limit * 100).round, 100 ].min %>%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Limit: <%= number_to_currency(@user.daily_loss_limit, precision: 2) %></p>
+            <% else %>
+              <p class="text-xs text-slate-500">No limit set</p>
+            <% end %>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-slate-400">This Week's Net Loss</span>
+              <span class="text-red-400 font-semibold"><%= number_to_currency(@stats[:net_loss_week], precision: 2) %></span>
+            </div>
+            <% if @user.weekly_loss_limit.present? %>
+              <div class="w-full bg-slate-700 rounded-full h-2">
+                <div class="bg-red-500 h-2 rounded-full" style="width: <%= [ (@stats[:net_loss_week] / @user.weekly_loss_limit * 100).round, 100 ].min %>%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Limit: <%= number_to_currency(@user.weekly_loss_limit, precision: 2) %></p>
+            <% else %>
+              <p class="text-xs text-slate-500">No limit set</p>
+            <% end %>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-slate-400">This Month's Net Loss</span>
+              <span class="text-red-400 font-semibold"><%= number_to_currency(@stats[:net_loss_month], precision: 2) %></span>
+            </div>
+            <% if @user.monthly_loss_limit.present? %>
+              <div class="w-full bg-slate-700 rounded-full h-2">
+                <div class="bg-red-500 h-2 rounded-full" style="width: <%= [ (@stats[:net_loss_month] / @user.monthly_loss_limit * 100).round, 100 ].min %>%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Limit: <%= number_to_currency(@user.monthly_loss_limit, precision: 2) %></p>
+            <% else %>
+              <p class="text-xs text-slate-500">No limit set</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+      <h2 class="text-xl font-bold text-white mb-6">Responsible Gambling Limits</h2>
+      
+      <%= form_with model: @user, url: admin_user_path(@user), method: :patch, class: "space-y-6" do |f| %>
+        <div class="grid grid-cols-3 gap-6">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-300 mb-4">Betting Limits</h3>
+            <div class="space-y-4">
+              <div>
+                <%= f.label :daily_bet_limit, "Daily Bet Limit ($)", class: "block text-sm text-slate-400 mb-2" %>
+                <%= f.number_field :daily_bet_limit, step: 0.01, placeholder: "No limit", class: "w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-green-500" %>
+              </div>
+              <div>
+                <%= f.label :weekly_bet_limit, "Weekly Bet Limit ($)", class: "block text-sm text-slate-400 mb-2" %>
+                <%= f.number_field :weekly_bet_limit, step: 0.01, placeholder: "No limit", class: "w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-green-500" %>
+              </div>
+              <div>
+                <%= f.label :monthly_bet_limit, "Monthly Bet Limit ($)", class: "block text-sm text-slate-400 mb-2" %>
+                <%= f.number_field :monthly_bet_limit, step: 0.01, placeholder: "No limit", class: "w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-green-500" %>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-semibold text-slate-300 mb-4">Loss Limits</h3>
+            <div class="space-y-4">
+              <div>
+                <%= f.label :daily_loss_limit, "Daily Loss Limit ($)", class: "block text-sm text-slate-400 mb-2" %>
+                <%= f.number_field :daily_loss_limit, step: 0.01, placeholder: "No limit", class: "w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-green-500" %>
+              </div>
+              <div>
+                <%= f.label :weekly_loss_limit, "Weekly Loss Limit ($)", class: "block text-sm text-slate-400 mb-2" %>
+                <%= f.number_field :weekly_loss_limit, step: 0.01, placeholder: "No limit", class: "w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-green-500" %>
+              </div>
+              <div>
+                <%= f.label :monthly_loss_limit, "Monthly Loss Limit ($)", class: "block text-sm text-slate-400 mb-2" %>
+                <%= f.number_field :monthly_loss_limit, step: 0.01, placeholder: "No limit", class: "w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-green-500" %>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-semibold text-slate-300 mb-4">Session Limits</h3>
+            <div class="space-y-4">
+              <div>
+                <%= f.label :session_time_limit, "Session Time Limit (minutes)", class: "block text-sm text-slate-400 mb-2" %>
+                <%= f.number_field :session_time_limit, placeholder: "No limit", class: "w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-green-500" %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-4 border-t border-slate-700">
+          <%= f.submit "Update Limits", class: "px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+  </main>
+</div>

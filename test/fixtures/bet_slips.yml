@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  status: active
+  total_odds: 0
+  total_stake: 0
+  potential_payout: 0
+  bet_type: single
+
+two:
+  user: two
+  status: active
+  total_odds: 0
+  total_stake: 0
+  potential_payout: 0
+  bet_type: single

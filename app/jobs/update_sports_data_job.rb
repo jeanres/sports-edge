@@ -2,30 +2,80 @@ class UpdateSportsDataJob < ApplicationJob
   queue_as :default
 
   def perform
-    SportsFeedService.update_live_odds
-    SportsFeedService.progress_live_events
+    cleanup_old_cable_messages
+
+    if Feed.active.any?
+      sync_active_feeds
+    else
+      use_dummy_feed
+    end
+
     broadcast_updates
   end
 
   private
 
+  def sync_active_feeds
+    Feed.active.each do |feed|
+      feed.sync_now if feed.due_for_sync?
+    end
+  rescue => e
+    Rails.logger.error "Failed to sync active feeds: #{e.message}"
+  end
+
+  def use_dummy_feed
+    SportsFeedService.update_live_odds
+    SportsFeedService.progress_live_events
+  rescue => e
+    Rails.logger.error "Failed to update dummy feed data: #{e.message}"
+  end
+
+  def cleanup_old_cable_messages
+    ActiveRecord::Base.connected_to(role: :writing, shard: :cable) do
+      SolidCable::Message.where("created_at < ?", 30.seconds.ago).delete_all
+    end
+  rescue => e
+    Rails.logger.error "Failed to cleanup cable messages: #{e.message}"
+  end
+
   def broadcast_updates
-    Event.includes(markets: :odds).find_each do |event|
-      event.odds.each do |odd|
-        Turbo::StreamsChannel.broadcast_replace_to(
+    live_events = Event.where(status: "live").includes(markets: { odds: [] }).order(start_time: :desc)
+
+    return if live_events.empty?
+
+    broadcast_score_updates(live_events)
+    broadcast_odds_updates(live_events)
+  rescue => e
+    Rails.logger.error "Failed to broadcast updates: #{e.message}\n#{e.backtrace.first(5).join("\n")}"
+  end
+
+  def broadcast_score_updates(live_events)
+    live_events.each do |event|
+      [ "home", "away" ].each do |team|
+        Turbo::StreamsChannel.broadcast_update_to(
           "sports_updates",
-          target: ActionView::RecordIdentifier.dom_id(odd),
-          partial: "home/odd_button",
-          locals: { odd: odd, event: event }
+          target: "#{ActionView::RecordIdentifier.dom_id(event)}_#{team}_score",
+          partial: "home/score",
+          locals: { score: event.public_send("#{team}_score") }
         )
       end
+    end
+  rescue => e
+    Rails.logger.error "Failed to broadcast score updates: #{e.message}"
+  end
 
+  def broadcast_odds_updates(live_events)
+    odds_to_broadcast = live_events.flat_map { |event| event.markets.flat_map(&:odds) }
+
+    odds_to_broadcast.each do |odd|
       Turbo::StreamsChannel.broadcast_replace_to(
         "sports_updates",
-        target: ActionView::RecordIdentifier.dom_id(event),
-        partial: "home/event_card",
-        locals: { event: event }
+        target: ActionView::RecordIdentifier.dom_id(odd),
+        partial: "home/odd_button",
+        locals: { odd: odd }
       )
     end
+  rescue => e
+    Rails.logger.error "Failed to broadcast odds updates: #{e.message}"
   end
 end

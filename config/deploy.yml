@@ -7,7 +7,7 @@ image: sports_edge
 # Deploy to these servers.
 servers:
   web:
-    - 192.168.0.1
+    - 172.233.53.115
   # job:
   #   hosts:
   #     - 192.168.0.1

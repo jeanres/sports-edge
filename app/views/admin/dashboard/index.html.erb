@@ -48,10 +48,10 @@
           <span class="text-2xl">💰</span>
         </div>
         <p class="text-3xl font-bold <%= @total_profit >= 0 ? 'text-green-400' : 'text-red-400' %>">
-          $<%= number_with_precision(@total_profit, precision: 2) %>
+          <%= number_to_currency(@total_profit, precision: 2) %>
         </p>
         <div class="flex gap-3 mt-2 text-xs text-slate-400">
-          <span>Wagered: $<%= number_with_precision(@total_wagered, precision: 2) %></span>
+          <span>Wagered: <%= number_to_currency(@total_wagered, precision: 2) %></span>
         </div>
       </div>
     </div>
@@ -79,7 +79,7 @@
               </div>
               <div class="flex items-center justify-between text-xs text-slate-500">
                 <span><%= bet.user.email %></span>
-                <span>$<%= number_with_precision(bet.amount, precision: 2) %></span>
+                <span><%= number_to_currency(bet.amount, precision: 2) %></span>
                 <span><%= time_ago_in_words(bet.created_at) %> ago</span>
               </div>
             </div>
@@ -106,8 +106,8 @@
                   </div>
                 </div>
                 <div class="text-right">
-                  <p class="text-lg font-bold text-green-400">$<%= number_with_precision(bet.payout, precision: 2) %></p>
-                  <p class="text-xs text-slate-500">Bet: $<%= number_with_precision(bet.amount, precision: 2) %></p>
+                  <p class="text-lg font-bold text-green-400"><%= number_to_currency(bet.payout, precision: 2) %></p>
+                  <p class="text-xs text-slate-500">Bet: <%= number_to_currency(bet.amount, precision: 2) %></p>
                 </div>
               </div>
             </div>

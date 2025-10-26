@@ -1,0 +1,98 @@
+<div class="min-h-screen">
+  <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 sticky top-0 z-50">
+    <div class="w-full px-4 md:px-8 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2 md:space-x-4">
+          <%= link_to root_path, class: "flex items-center space-x-2 md:space-x-4" do %>
+            <h1 class="text-xl md:text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+              ⚡ SportsEdge
+            </h1>
+          <% end %>
+          <span class="text-xs md:text-sm text-slate-400">Transactions</span>
+        </div>
+        <div class="flex items-center space-x-3 md:space-x-6">
+          <div class="text-right">
+            <p class="text-xs text-slate-400">Balance</p>
+            <p class="text-lg md:text-2xl font-bold text-green-400"><%= number_to_currency(@user.balance, precision: 2) %></p>
+          </div>
+          <div class="h-8 w-8 md:h-10 md:w-10 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base">
+            <%= @user.email[0].upcase %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full px-4 md:px-8 py-6 md:py-8">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-3">
+        <h2 class="text-xl md:text-2xl font-bold text-white">Transaction History</h2>
+        <div class="flex gap-2 md:gap-3">
+          <%= link_to new_transaction_path, class: "px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold rounded-lg transition-all text-sm md:text-base" do %>
+            💰 Deposit / Withdraw
+          <% end %>
+          <%= link_to "← Back", root_path, class: "text-sm md:text-base text-green-400 hover:text-green-300 transition-colors" %>
+        </div>
+      </div>
+
+      <% if @transactions.any? %>
+        <div class="space-y-4">
+          <% @transactions.each do |transaction| %>
+            <div class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-4 md:p-6">
+              <div class="flex flex-col md:flex-row gap-4 md:gap-6">
+                <div class="flex-1">
+                  <div class="flex items-start justify-between mb-2">
+                    <div>
+                      <p class="text-xs text-slate-500 mb-1"><%= transaction.created_at.strftime("%b %d, %Y %I:%M %p") %></p>
+                      <p class="text-base md:text-lg font-bold text-white capitalize flex items-center gap-2">
+                        <span><%= transaction.transaction_type == 'deposit' ? '💵' : '💸' %></span>
+                        <%= transaction.transaction_type %>
+                      </p>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-xl md:text-2xl font-bold <%= transaction.transaction_type == 'deposit' ? 'text-green-400' : 'text-red-400' %>">
+                        <%= transaction.transaction_type == 'deposit' ? '+' : '-' %><%= number_to_currency(transaction.amount, precision: 2) %>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-700/30">
+                    <div>
+                      <p class="text-xs text-slate-500 mb-1">Reference</p>
+                      <p class="text-sm text-slate-300 font-mono"><%= transaction.reference_number %></p>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-xs text-slate-500 mb-1">Status</p>
+                      <% case transaction.status %>
+                      <% when "completed" %>
+                        <span class="px-2 md:px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-xs font-medium">Completed</span>
+                      <% when "pending" %>
+                        <span class="px-2 md:px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs font-medium">Pending</span>
+                      <% when "failed" %>
+                        <span class="px-2 md:px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-xs font-medium">Failed</span>
+                      <% when "cancelled" %>
+                        <span class="px-2 md:px-3 py-1 bg-slate-500/20 text-slate-400 rounded-full text-xs font-medium">Cancelled</span>
+                      <% end %>
+                    </div>
+                  </div>
+
+                  <% if transaction.notes.present? %>
+                    <div class="mt-3 pt-3 border-t border-slate-700/30">
+                      <p class="text-xs text-slate-500 mb-1">Notes</p>
+                      <p class="text-sm text-slate-300"><%= transaction.notes %></p>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-12 text-center">
+          <p class="text-slate-400 text-lg">No transactions yet</p>
+          <%= link_to "Make Your First Deposit →", new_transaction_path, class: "inline-block mt-4 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold rounded-lg transition-all duration-200 transform hover:scale-105" %>
+        </div>
+      <% end %>
+    </div>
+  </main>
+</div>

@@ -18,11 +18,11 @@
       </div>
       <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
         <p class="text-slate-400 text-sm mb-2">Total Wagered</p>
-        <p class="text-2xl font-bold text-blue-400">$<%= number_with_precision(@total_wagered, precision: 2) %></p>
+        <p class="text-2xl font-bold text-blue-400"><%= number_to_currency(@total_wagered, precision: 2) %></p>
       </div>
       <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
         <p class="text-slate-400 text-sm mb-2">Total Payouts</p>
-        <p class="text-2xl font-bold text-red-400">$<%= number_with_precision(@total_payouts, precision: 2) %></p>
+        <p class="text-2xl font-bold text-red-400"><%= number_to_currency(@total_payouts, precision: 2) %></p>
       </div>
     </div>
 
@@ -60,10 +60,10 @@
                   <%= number_with_precision(bet.odd.value, precision: 2) %>
                 </td>
                 <td class="px-6 py-4 text-sm font-semibold text-white">
-                  $<%= number_with_precision(bet.amount, precision: 2) %>
+                  <%= number_to_currency(bet.amount, precision: 2) %>
                 </td>
                 <td class="px-6 py-4 text-sm text-slate-300">
-                  $<%= number_with_precision(bet.amount * bet.odd.value, precision: 2) %>
+                  <%= number_to_currency(bet.amount * bet.odd.value, precision: 2) %>
                 </td>
                 <td class="px-6 py-4">
                   <% if bet.status == "won" %>

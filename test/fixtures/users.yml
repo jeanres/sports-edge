@@ -1,9 +1,12 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  email: MyString
-  balance: 9.99
+  email: user1@example.com
+  balance: 1000.0
+  daily_bet_limit: 500.0
+  weekly_bet_limit: 2000.0
+  monthly_bet_limit: 5000.0
 
 two:
-  email: MyString
-  balance: 9.99
+  email: user2@example.com
+  balance: 500.0

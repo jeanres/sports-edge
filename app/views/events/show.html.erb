@@ -1,12 +1,12 @@
 <div class="min-h-screen">
   <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 sticky top-0 z-50">
-    <div class="w-full px-8 py-4">
+    <div class="w-full px-4 md:px-8 py-4">
       <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-4">
-          <%= link_to root_path, class: "text-2xl hover:text-green-400 transition-colors" do %>
+        <div class="flex items-center space-x-2 md:space-x-4">
+          <%= link_to root_path, class: "text-xl md:text-2xl hover:text-green-400 transition-colors" do %>
             ← Back
           <% end %>
-          <h1 class="text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+          <h1 class="text-xl md:text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
             Event Details
           </h1>
         </div>
@@ -14,50 +14,60 @@
     </div>
   </header>
 
-  <main class="w-full px-8 py-8">
+  <main class="w-full px-4 md:px-8 py-6 md:py-8">
     <div class="max-w-7xl mx-auto">
-      <div class="card mb-8">
-        <div class="flex items-center justify-between mb-6">
+      <div class="card mb-6 md:mb-8">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 md:mb-6 gap-3">
           <div>
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider"><%= @event.sport %></span>
+            <div class="flex items-center gap-2">
+              <span class="text-lg md:text-xl"><%= sport_icon(@event.sport) %></span>
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider"><%= @event.sport %></span>
+            </div>
             <% if @event.status == 'live' %>
               <span class="live-badge ml-3">● LIVE</span>
             <% else %>
-              <span class="text-sm text-slate-500 ml-3"><%= @event.start_time.strftime("%b %d, %Y at %I:%M %p") %></span>
+              <span class="text-xs md:text-sm text-slate-500 ml-3 block sm:inline mt-1 sm:mt-0"><%= @event.start_time.strftime("%b %d, %Y at %I:%M %p") %></span>
             <% end %>
           </div>
-          <div class="px-4 py-2 rounded-lg <%= @event.status == 'live' ? 'bg-red-500/20 text-red-400' : @event.status == 'finished' ? 'bg-slate-700 text-slate-300' : 'bg-blue-500/20 text-blue-400' %> text-sm font-semibold uppercase">
+          <div class="px-3 md:px-4 py-1.5 md:py-2 rounded-lg <%= @event.status == 'live' ? 'bg-red-500/20 text-red-400' : @event.status == 'finished' ? 'bg-slate-700 text-slate-300' : 'bg-blue-500/20 text-blue-400' %> text-xs md:text-sm font-semibold uppercase">
             <%= @event.status %>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-8 mb-8">
+        <div class="grid grid-cols-3 gap-4 md:gap-8 mb-6 md:mb-8">
           <div class="text-center">
-            <h2 class="text-4xl font-bold text-white mb-2"><%= @event.home_team %></h2>
+            <h2 class="text-lg md:text-3xl lg:text-4xl font-bold text-white mb-2 break-words"><%= @event.home_team %></h2>
             <% if @event.status == 'live' || @event.status == 'finished' %>
-              <div class="text-5xl font-bold text-green-400"><%= @event.home_score %></div>
+              <%= turbo_frame_tag "#{dom_id(@event)}_home_score" do %>
+                <div class="text-3xl md:text-4xl lg:text-5xl font-bold text-green-400"><%= @event.home_score %></div>
+              <% end %>
             <% end %>
           </div>
           
           <div class="flex items-center justify-center">
-            <div class="text-4xl font-bold text-slate-500">VS</div>
+            <div class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-500">VS</div>
           </div>
           
           <div class="text-center">
-            <h2 class="text-4xl font-bold text-white mb-2"><%= @event.away_team %></h2>
+            <h2 class="text-lg md:text-3xl lg:text-4xl font-bold text-white mb-2 break-words"><%= @event.away_team %></h2>
             <% if @event.status == 'live' || @event.status == 'finished' %>
-              <div class="text-5xl font-bold text-green-400"><%= @event.away_score %></div>
+              <%= turbo_frame_tag "#{dom_id(@event)}_away_score" do %>
+                <div class="text-3xl md:text-4xl lg:text-5xl font-bold text-green-400"><%= @event.away_score %></div>
+              <% end %>
             <% end %>
           </div>
         </div>
 
         <% if @event.status == 'upcoming' && @event.markets.any? %>
-          <div class="border-t border-slate-700 pt-6">
-            <h3 class="text-xl font-bold text-white mb-4">Place Your Bets</h3>
-            <div class="grid grid-cols-3 gap-6">
+          <div class="border-t border-slate-700 pt-4 md:pt-6">
+            <h3 class="text-lg md:text-xl font-bold text-white mb-3 md:mb-4">Place Your Bets</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
               <% @event.markets.each do |market| %>
-                <div>
-                  <h4 class="text-sm font-semibold text-slate-300 mb-3 text-center"><%= market.name %></h4>
+                <div class="bg-slate-900/30 rounded-xl p-3 md:p-4 border border-slate-700/30">
+                  <h4 class="text-xs md:text-sm font-bold text-slate-200 mb-3 text-center flex items-center justify-center gap-2">
+                    <span class="text-base md:text-lg"><%= market_icon(market.market_type) %></span>
+                    <%= market.name %>
+                  </h4>
                   <div class="grid grid-cols-<%= market.odds.count %> gap-2">
                     <% market.odds.each do |odd| %>
                       <%= render partial: 'home/odd_button', locals: { odd: odd, event: @event } %>
@@ -71,33 +81,35 @@
       </div>
 
       <% if @head_to_head.any? %>
-        <div class="card mb-8">
-          <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+        <div class="card mb-6 md:mb-8">
+          <h3 class="text-xl md:text-2xl font-bold text-white mb-4 md:mb-6 flex items-center gap-2">
             <span>🔥</span> Head-to-Head Record
           </h3>
-          <div class="space-y-3">
+          <div class="space-y-2 md:space-y-3">
             <% @head_to_head.each do |game| %>
-              <div class="bg-slate-800/50 rounded-lg p-4 flex items-center justify-between">
-                <div class="flex-1">
-                  <div class="flex items-center gap-4">
-                    <span class="text-sm text-slate-400"><%= game.start_time.strftime("%b %d, %Y") %></span>
-                    <span class="text-white font-semibold"><%= game.home_team %></span>
-                    <span class="text-2xl font-bold <%= game.home_score > game.away_score ? 'text-green-400' : game.home_score < game.away_score ? 'text-red-400' : 'text-slate-400' %>">
-                      <%= game.home_score %>
-                    </span>
-                    <span class="text-slate-500">-</span>
-                    <span class="text-2xl font-bold <%= game.away_score > game.home_score ? 'text-green-400' : game.away_score < game.home_score ? 'text-red-400' : 'text-slate-400' %>">
-                      <%= game.away_score %>
-                    </span>
-                    <span class="text-white font-semibold"><%= game.away_team %></span>
+              <div class="bg-slate-800/50 rounded-lg p-3 md:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex-1 w-full">
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                    <span class="text-xs md:text-sm text-slate-400"><%= game.start_time.strftime("%b %d, %Y") %></span>
+                    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                      <span class="text-sm md:text-base text-white font-semibold"><%= game.home_team %></span>
+                      <span class="text-lg md:text-2xl font-bold <%= game.home_score > game.away_score ? 'text-green-400' : game.home_score < game.away_score ? 'text-red-400' : 'text-slate-400' %>">
+                        <%= game.home_score %>
+                      </span>
+                      <span class="text-slate-500">-</span>
+                      <span class="text-lg md:text-2xl font-bold <%= game.away_score > game.home_score ? 'text-green-400' : game.away_score < game.home_score ? 'text-red-400' : 'text-slate-400' %>">
+                        <%= game.away_score %>
+                      </span>
+                      <span class="text-sm md:text-base text-white font-semibold"><%= game.away_team %></span>
+                    </div>
                   </div>
                 </div>
                 <% if game.home_score > game.away_score %>
-                  <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-semibold"><%= game.home_team %> Won</span>
+                  <span class="px-2 md:px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-semibold whitespace-nowrap"><%= game.home_team %> Won</span>
                 <% elsif game.away_score > game.home_score %>
-                  <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs font-semibold"><%= game.away_team %> Won</span>
+                  <span class="px-2 md:px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs font-semibold whitespace-nowrap"><%= game.away_team %> Won</span>
                 <% else %>
-                  <span class="px-3 py-1 rounded-full bg-slate-700 text-slate-400 text-xs font-semibold">Draw</span>
+                  <span class="px-2 md:px-3 py-1 rounded-full bg-slate-700 text-slate-400 text-xs font-semibold whitespace-nowrap">Draw</span>
                 <% end %>
               </div>
             <% end %>
@@ -105,14 +117,14 @@
         </div>
       <% end %>
 
-      <div class="grid grid-cols-2 gap-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
         <div class="card">
-          <h3 class="text-2xl font-bold text-white mb-6"><%= @event.home_team %> Recent Form</h3>
-          <div class="space-y-3">
+          <h3 class="text-lg md:text-2xl font-bold text-white mb-4 md:mb-6 break-words"><%= @event.home_team %> Recent Form</h3>
+          <div class="space-y-2 md:space-y-3">
             <% @home_team_recent.each do |game| %>
               <div class="bg-slate-800/50 rounded-lg p-3">
                 <div class="flex items-center justify-between mb-1">
-                  <span class="text-sm text-slate-400"><%= game.start_time.strftime("%b %d") %></span>
+                  <span class="text-xs md:text-sm text-slate-400"><%= game.start_time.strftime("%b %d") %></span>
                   <% 
                     is_home = game.home_team == @event.home_team
                     team_score = is_home ? game.home_score : game.away_score
@@ -121,11 +133,11 @@
                     result = team_score > opponent_score ? 'W' : team_score < opponent_score ? 'L' : 'D'
                     result_color = result == 'W' ? 'text-green-400' : result == 'L' ? 'text-red-400' : 'text-slate-400'
                   %>
-                  <span class="font-bold <%= result_color %>"><%= result %></span>
+                  <span class="font-bold text-sm md:text-base <%= result_color %>"><%= result %></span>
                 </div>
                 <div class="flex items-center justify-between">
-                  <span class="text-white text-sm"><%= is_home ? 'vs' : '@' %> <%= opponent %></span>
-                  <span class="text-white font-semibold"><%= team_score %> - <%= opponent_score %></span>
+                  <span class="text-white text-xs md:text-sm truncate mr-2"><%= is_home ? 'vs' : '@' %> <%= opponent %></span>
+                  <span class="text-white font-semibold text-sm md:text-base whitespace-nowrap"><%= team_score %> - <%= opponent_score %></span>
                 </div>
               </div>
             <% end %>
@@ -133,12 +145,12 @@
         </div>
 
         <div class="card">
-          <h3 class="text-2xl font-bold text-white mb-6"><%= @event.away_team %> Recent Form</h3>
-          <div class="space-y-3">
+          <h3 class="text-lg md:text-2xl font-bold text-white mb-4 md:mb-6 break-words"><%= @event.away_team %> Recent Form</h3>
+          <div class="space-y-2 md:space-y-3">
             <% @away_team_recent.each do |game| %>
               <div class="bg-slate-800/50 rounded-lg p-3">
                 <div class="flex items-center justify-between mb-1">
-                  <span class="text-sm text-slate-400"><%= game.start_time.strftime("%b %d") %></span>
+                  <span class="text-xs md:text-sm text-slate-400"><%= game.start_time.strftime("%b %d") %></span>
                   <% 
                     is_home = game.home_team == @event.away_team
                     team_score = is_home ? game.home_score : game.away_score
@@ -147,11 +159,11 @@
                     result = team_score > opponent_score ? 'W' : team_score < opponent_score ? 'L' : 'D'
                     result_color = result == 'W' ? 'text-green-400' : result == 'L' ? 'text-red-400' : 'text-slate-400'
                   %>
-                  <span class="font-bold <%= result_color %>"><%= result %></span>
+                  <span class="font-bold text-sm md:text-base <%= result_color %>"><%= result %></span>
                 </div>
                 <div class="flex items-center justify-between">
-                  <span class="text-white text-sm"><%= is_home ? 'vs' : '@' %> <%= opponent %></span>
-                  <span class="text-white font-semibold"><%= team_score %> - <%= opponent_score %></span>
+                  <span class="text-white text-xs md:text-sm truncate mr-2"><%= is_home ? 'vs' : '@' %> <%= opponent %></span>
+                  <span class="text-white font-semibold text-sm md:text-base whitespace-nowrap"><%= team_score %> - <%= opponent_score %></span>
                 </div>
               </div>
             <% end %>
@@ -161,13 +173,333 @@
     </div>
   </main>
 
-  <div id="bet-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-800 rounded-2xl p-8 max-w-md w-full border border-slate-700 shadow-2xl transform transition-all">
-      <div class="flex items-center justify-between mb-6">
-        <h3 class="text-2xl font-bold text-white">Place Bet</h3>
-        <button onclick="closeBetModal()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+  <div id="bet-slip" class="fixed bottom-4 right-4 w-96 bg-slate-800/95 backdrop-blur-md rounded-2xl border border-slate-700/50 shadow-2xl z-40 transition-all duration-300 hidden">
+    <div class="p-4 border-b border-slate-700">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <span>🎫</span> Bet Slip
+          <span id="bet-slip-count" class="bg-green-600 text-white text-xs font-bold px-2 py-1 rounded-full">0</span>
+        </h3>
+        <button onclick="closeBetSlip()" class="text-slate-400 hover:text-white text-xl">&times;</button>
       </div>
-      <div id="bet-modal-content"></div>
+      
+      <div class="flex gap-2">
+        <button onclick="setBetType('single')" id="single-btn" class="flex-1 px-3 py-2 rounded-lg font-medium text-sm transition-colors bg-green-600 text-white">
+          Single
+        </button>
+        <button onclick="setBetType('accumulator')" id="accumulator-btn" class="flex-1 px-3 py-2 rounded-lg font-medium text-sm transition-colors bg-slate-700 text-slate-300">
+          Accumulator
+        </button>
+      </div>
+    </div>
+    
+    <div id="bet-slip-items" class="max-h-96 overflow-y-auto p-4 space-y-3">
+      <div class="text-center text-slate-400 py-8">
+        <p class="text-2xl mb-2">📋</p>
+        <p>Your bet slip is empty</p>
+        <p class="text-sm">Add selections to get started</p>
+      </div>
+    </div>
+    
+    <div id="bet-slip-footer" class="p-4 border-t border-slate-700 hidden">
+      <div class="space-y-2 mb-4">
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-400">Total Stake:</span>
+          <span class="text-white font-bold">$<span id="total-stake">0.00</span></span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-400">Total Odds:</span>
+          <span class="text-white font-bold"><span id="total-odds">0.00</span></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Potential Payout:</span>
+          <span class="text-green-400 font-bold text-lg">$<span id="potential-payout">0.00</span></span>
+        </div>
+      </div>
+      
+      <div class="flex gap-2">
+        <button onclick="clearBetSlip()" class="flex-1 px-4 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition-colors">
+          Clear
+        </button>
+        <button onclick="placeBets()" class="flex-1 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors">
+          Place Bets
+        </button>
+      </div>
     </div>
   </div>
+
+  <button id="bet-slip-toggle" onclick="toggleBetSlip()" class="fixed bottom-4 right-4 bg-green-600 hover:bg-green-700 text-white px-6 py-4 rounded-full shadow-2xl font-bold transition-all z-30 hidden">
+    🎫 Bet Slip (<span id="bet-slip-toggle-count">0</span>)
+  </button>
 </div>
+
+<script>
+  let betSlipOpen = false;
+  let currentBetType = 'single';
+
+  function formatCurrency(amount) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(amount);
+  }
+
+  async function loadBetSlip() {
+    try {
+      const response = await fetch('/bet_slip');
+      const data = await response.json();
+      
+      document.getElementById('bet-slip-count').textContent = data.item_count;
+      document.getElementById('bet-slip-toggle-count').textContent = data.item_count;
+      
+      if (data.item_count > 0) {
+        document.getElementById('bet-slip-toggle').classList.remove('hidden');
+        document.getElementById('bet-slip-footer').classList.remove('hidden');
+        
+        const itemsHtml = data.items.map(item => `
+          <div class="bg-slate-900/50 rounded-lg p-3 border border-slate-700">
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex-1">
+                <p class="text-xs text-slate-400">${item.event.home_team} vs ${item.event.away_team}</p>
+                <p class="text-sm font-semibold text-white">${item.odd_name}</p>
+                <p class="text-xs text-green-400">@ ${parseFloat(item.odd_value).toFixed(2)}</p>
+              </div>
+              <button onclick="removeFromBetSlip(${item.id})" class="text-red-400 hover:text-red-300 ml-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">Stake:</span>
+              <input type="number" value="${item.stake}" onchange="updateStake(${item.id}, this.value)" 
+                class="flex-1 bg-slate-800 border border-slate-600 rounded px-2 py-1 text-white text-sm" 
+                min="1" step="1">
+              <span class="text-xs text-green-400">Win: ${formatCurrency(parseFloat(item.potential_win))}</span>
+            </div>
+          </div>
+        `).join('');
+        
+        document.getElementById('bet-slip-items').innerHTML = itemsHtml;
+        document.getElementById('total-stake').textContent = formatCurrency(parseFloat(data.total_stake));
+        document.getElementById('total-odds').textContent = parseFloat(data.total_odds).toFixed(2);
+        document.getElementById('potential-payout').textContent = formatCurrency(parseFloat(data.potential_payout));
+        
+        currentBetType = data.bet_type;
+        updateBetTypeButtons();
+      } else {
+        document.getElementById('bet-slip-toggle').classList.add('hidden');
+        document.getElementById('bet-slip-footer').classList.add('hidden');
+        document.getElementById('bet-slip-items').innerHTML = `
+          <div class="text-center text-slate-400 py-8">
+            <p class="text-2xl mb-2">📋</p>
+            <p>Your bet slip is empty</p>
+            <p class="text-sm">Add selections to get started</p>
+          </div>
+        `;
+      }
+    } catch (error) {
+      console.error('Error loading bet slip:', error);
+    }
+  }
+
+  async function addToBetSlip(oddId, stake = 10) {
+    try {
+      const response = await fetch('/bet_slip/add_item', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        },
+        body: JSON.stringify({ odd_id: oddId, stake: stake })
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        await loadBetSlip();
+        showNotification('Added to bet slip!', 'success');
+      } else {
+        showNotification(data.errors.join(', '), 'error');
+      }
+    } catch (error) {
+      console.error('Error adding to bet slip:', error);
+      showNotification('Failed to add to bet slip', 'error');
+    }
+  }
+
+  async function removeFromBetSlip(itemId) {
+    try {
+      const response = await fetch('/bet_slip/remove_item', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        },
+        body: JSON.stringify({ id: itemId })
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        await loadBetSlip();
+        showNotification('Removed from bet slip', 'success');
+      }
+    } catch (error) {
+      console.error('Error removing from bet slip:', error);
+    }
+  }
+
+  async function updateStake(itemId, stake) {
+    try {
+      const response = await fetch('/bet_slip/update_stake', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        },
+        body: JSON.stringify({ id: itemId, stake: stake })
+      });
+      
+      if (response.ok) {
+        await loadBetSlip();
+      }
+    } catch (error) {
+      console.error('Error updating stake:', error);
+    }
+  }
+
+  async function setBetType(betType) {
+    currentBetType = betType;
+    
+    try {
+      const response = await fetch('/bet_slip/update_bet_type', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        },
+        body: JSON.stringify({ bet_type: betType })
+      });
+      
+      if (response.ok) {
+        await loadBetSlip();
+        updateBetTypeButtons();
+      }
+    } catch (error) {
+      console.error('Error updating bet type:', error);
+    }
+  }
+
+  function updateBetTypeButtons() {
+    const singleBtn = document.getElementById('single-btn');
+    const accumulatorBtn = document.getElementById('accumulator-btn');
+    
+    if (currentBetType === 'single') {
+      singleBtn.classList.add('bg-green-600', 'text-white');
+      singleBtn.classList.remove('bg-slate-700', 'text-slate-300');
+      accumulatorBtn.classList.add('bg-slate-700', 'text-slate-300');
+      accumulatorBtn.classList.remove('bg-green-600', 'text-white');
+    } else {
+      accumulatorBtn.classList.add('bg-green-600', 'text-white');
+      accumulatorBtn.classList.remove('bg-slate-700', 'text-slate-300');
+      singleBtn.classList.add('bg-slate-700', 'text-slate-300');
+      singleBtn.classList.remove('bg-green-600', 'text-white');
+    }
+  }
+
+  async function clearBetSlip() {
+    if (!confirm('Are you sure you want to clear your bet slip?')) return;
+    
+    try {
+      const response = await fetch('/bet_slip/clear', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        }
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        await loadBetSlip();
+        showNotification('Bet slip cleared', 'success');
+      }
+    } catch (error) {
+      console.error('Error clearing bet slip:', error);
+    }
+  }
+
+  async function placeBets() {
+    try {
+      const response = await fetch('/bet_slip/place', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        }
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        showNotification(data.message, 'success');
+        await loadBetSlip();
+        closeBetSlip();
+        window.location.href = '/';
+      } else {
+        showNotification(data.message, 'error');
+      }
+    } catch (error) {
+      console.error('Error placing bets:', error);
+      showNotification('Failed to place bets', 'error');
+    }
+  }
+
+  function toggleBetSlip() {
+    betSlipOpen = !betSlipOpen;
+    const betSlip = document.getElementById('bet-slip');
+    const toggle = document.getElementById('bet-slip-toggle');
+    
+    if (betSlipOpen) {
+      betSlip.classList.remove('hidden');
+      toggle.classList.add('hidden');
+    } else {
+      betSlip.classList.add('hidden');
+      toggle.classList.remove('hidden');
+    }
+  }
+
+  function closeBetSlip() {
+    betSlipOpen = false;
+    document.getElementById('bet-slip').classList.add('hidden');
+    document.getElementById('bet-slip-toggle').classList.remove('hidden');
+  }
+
+  function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${
+      type === 'success' ? 'bg-green-600' : 'bg-red-600'
+    } text-white font-medium`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      notification.remove();
+    }, 3000);
+  }
+
+  window.addToBetSlip = addToBetSlip;
+  window.removeFromBetSlip = removeFromBetSlip;
+  window.updateStake = updateStake;
+  window.setBetType = setBetType;
+  window.clearBetSlip = clearBetSlip;
+  window.placeBets = placeBets;
+  window.toggleBetSlip = toggleBetSlip;
+  window.closeBetSlip = closeBetSlip;
+
+  loadBetSlip();
+</script>

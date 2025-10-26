@@ -1,0 +1,321 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+  <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 sticky top-0 z-50">
+    <div class="w-full px-4 md:px-8 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2 md:space-x-4">
+          <%= link_to root_path, class: "flex items-center space-x-2" do %>
+            <h1 class="text-xl md:text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+              ⚡ SportsEdge
+            </h1>
+          <% end %>
+        </div>
+        <div class="flex items-center space-x-2 md:space-x-6">
+          <%= link_to root_path, class: "text-sm md:text-base text-slate-300 hover:text-green-400 transition-colors font-medium flex items-center gap-1" do %>
+            <span>🏠</span> Home
+          <% end %>
+          <%= link_to bets_path, class: "text-sm md:text-base text-slate-300 hover:text-green-400 transition-colors font-medium flex items-center gap-1" do %>
+            <span>🎫</span> My Bets
+          <% end %>
+          <%= link_to transactions_path, class: "text-sm md:text-base text-slate-300 hover:text-green-400 transition-colors font-medium flex items-center gap-1" do %>
+            <span>💳</span> Wallet
+          <% end %>
+          <div class="text-right">
+            <p class="text-xs text-slate-400">Balance</p>
+            <p class="text-lg md:text-2xl font-bold text-green-400"><%= number_to_currency(@user.balance, precision: 2) %></p>
+          </div>
+          <div class="h-8 w-8 md:h-10 md:w-10 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base">
+            <%= @user.email[0].upcase %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full px-4 md:px-8 py-8">
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+          <span class="text-4xl">📊</span>
+          Bet History & Analytics
+        </h2>
+        <%= link_to bet_history_export_path(format: :csv, **params.permit(:start_date, :end_date, :sport, :status, :bet_type).to_h), class: "px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-medium transition-colors flex items-center gap-2 shadow-lg" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          Export CSV
+        <% end %>
+      </div>
+
+      <div class="bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-6 shadow-2xl mb-8">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+          </svg>
+          Filters
+        </h3>
+        
+        <%= form_with url: bet_history_path, method: :get, class: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4" do |f| %>
+          <div class="relative">
+            <label class="block text-sm font-medium text-slate-300 mb-2">Start Date</label>
+            <div class="relative">
+              <%= f.date_field :start_date, value: params[:start_date], class: "w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all appearance-none" %>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative">
+            <label class="block text-sm font-medium text-slate-300 mb-2">End Date</label>
+            <div class="relative">
+              <%= f.date_field :end_date, value: params[:end_date], class: "w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all appearance-none" %>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative">
+            <label class="block text-sm font-medium text-slate-300 mb-2">Sport</label>
+            <div class="relative">
+              <%= f.select :sport, options_for_select([["All Sports", "all"], ["Football", "football"], ["Basketball", "basketball"], ["Tennis", "tennis"], ["Baseball", "baseball"]], params[:sport] || "all"), {}, class: "w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all appearance-none cursor-pointer" %>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative">
+            <label class="block text-sm font-medium text-slate-300 mb-2">Status</label>
+            <div class="relative">
+              <%= f.select :status, options_for_select([["All Status", "all"], ["Pending", "pending"], ["Won", "won"], ["Lost", "lost"]], params[:status] || "all"), {}, class: "w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all appearance-none cursor-pointer" %>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative">
+            <label class="block text-sm font-medium text-slate-300 mb-2">Market Type</label>
+            <div class="relative">
+              <%= f.select :bet_type, options_for_select([["All Markets", "all"], ["Match Winner", "match_winner"], ["Over/Under", "over_under"], ["Both Teams Score", "both_teams_to_score"]], params[:bet_type] || "all"), {}, class: "w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all appearance-none cursor-pointer" %>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="md:col-span-2 lg:col-span-5 flex gap-3">
+            <%= f.submit "Apply Filters", class: "px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-medium transition-colors cursor-pointer flex-shrink-0 shadow-lg" %>
+            <%= link_to "Clear Filters", bet_history_path, class: "px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-medium transition-colors flex-shrink-0" %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-blue-600/20 to-blue-800/20 backdrop-blur-sm rounded-2xl border border-blue-500/30 p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-medium text-blue-300">Total Bets</h3>
+            <span class="text-3xl">🎲</span>
+          </div>
+          <p class="text-4xl font-bold text-white"><%= @total_bets %></p>
+          <p class="text-xs text-slate-400 mt-2"><%= number_to_currency(@total_wagered, precision: 2) %> wagered</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-green-600/20 to-green-800/20 backdrop-blur-sm rounded-2xl border border-green-500/30 p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-medium text-green-300">Win Rate</h3>
+            <span class="text-3xl">📈</span>
+          </div>
+          <p class="text-4xl font-bold text-white"><%= @win_rate %>%</p>
+          <p class="text-xs text-slate-400 mt-2"><%= @won_bets %> won / <%= @lost_bets %> lost</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-<%= @profit_loss >= 0 ? 'emerald' : 'red' %>-600/20 to-<%= @profit_loss >= 0 ? 'emerald' : 'red' %>-800/20 backdrop-blur-sm rounded-2xl border border-<%= @profit_loss >= 0 ? 'emerald' : 'red' %>-500/30 p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-medium text-<%= @profit_loss >= 0 ? 'emerald' : 'red' %>-300">Profit/Loss</h3>
+            <span class="text-3xl"><%= @profit_loss >= 0 ? '💰' : '📉' %></span>
+          </div>
+          <p class="text-4xl font-bold text-white"><%= number_to_currency(@profit_loss, precision: 2) %></p>
+          <p class="text-xs text-slate-400 mt-2"><%= number_to_currency(@total_payout, precision: 2) %> total payout</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-amber-600/20 to-amber-800/20 backdrop-blur-sm rounded-2xl border border-amber-500/30 p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-medium text-amber-300">Pending</h3>
+            <span class="text-3xl">⏳</span>
+          </div>
+          <p class="text-4xl font-bold text-white"><%= @pending_bets %></p>
+          <p class="text-xs text-slate-400 mt-2">Awaiting settlement</p>
+        </div>
+      </div>
+
+      <% if @sport_stats.any? %>
+        <div class="bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-6 shadow-2xl mb-8">
+          <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <span class="text-2xl">🏅</span>
+            Performance by Sport
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="border-b border-slate-700">
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-slate-300">Sport</th>
+                  <th class="text-right py-3 px-4 text-sm font-semibold text-slate-300">Bets</th>
+                  <th class="text-right py-3 px-4 text-sm font-semibold text-slate-300">Win Rate</th>
+                  <th class="text-right py-3 px-4 text-sm font-semibold text-slate-300">Wagered</th>
+                  <th class="text-right py-3 px-4 text-sm font-semibold text-slate-300">Payout</th>
+                  <th class="text-right py-3 px-4 text-sm font-semibold text-slate-300">Profit/Loss</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @sport_stats.each do |stat| %>
+                  <tr class="border-b border-slate-800 hover:bg-slate-800/50 transition-colors">
+                    <td class="py-3 px-4 text-white font-medium capitalize"><%= stat[:sport] %></td>
+                    <td class="py-3 px-4 text-right text-slate-300"><%= stat[:total] %> (<%= stat[:won] %>W/<%= stat[:lost] %>L)</td>
+                    <td class="py-3 px-4 text-right">
+                      <span class="px-3 py-1 rounded-full text-sm font-medium <%= stat[:win_rate] >= 50 ? 'bg-green-600/20 text-green-400' : 'bg-red-600/20 text-red-400' %>">
+                        <%= stat[:win_rate] %>%
+                      </span>
+                    </td>
+                    <td class="py-3 px-4 text-right text-slate-300"><%= number_to_currency(stat[:wagered], precision: 2) %></td>
+                    <td class="py-3 px-4 text-right text-slate-300"><%= number_to_currency(stat[:payout], precision: 2) %></td>
+                    <td class="py-3 px-4 text-right font-bold <%= stat[:profit] >= 0 ? 'text-green-400' : 'text-red-400' %>">
+                      <%= number_to_currency(stat[:profit], precision: 2) %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-6 shadow-2xl">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <span class="text-2xl">📋</span>
+          Bet History
+        </h3>
+        
+        <% if @bets.any? %>
+          <div class="space-y-3">
+            <% @bets.each do |bet| %>
+              <% event = bet.odd.market.event %>
+              <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-700/50 hover:border-slate-600 transition-all">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="px-3 py-1 rounded-full text-xs font-bold <%= bet.status == 'won' ? 'bg-green-600/20 text-green-400' : bet.status == 'lost' ? 'bg-red-600/20 text-red-400' : 'bg-amber-600/20 text-amber-400' %>">
+                        <%= bet.status.upcase %>
+                      </span>
+                      <span class="text-xs text-slate-500"><%= bet.created_at.strftime("%b %d, %Y %I:%M %p") %></span>
+                    </div>
+                    <p class="text-sm text-slate-400 mb-1 capitalize"><%= event.sport %></p>
+                    <p class="text-base font-semibold text-white mb-1"><%= event.home_team %> vs <%= event.away_team %></p>
+                    <p class="text-sm text-slate-400 mb-1"><%= bet.odd.market.name %></p>
+                    <p class="text-base text-green-400 font-medium"><%= bet.odd.name %> @ <%= number_with_precision(bet.odd.value, precision: 2) %></p>
+                  </div>
+                  
+                  <div class="flex items-center gap-6 lg:flex-row flex-wrap">
+                    <div class="text-center">
+                      <p class="text-xs text-slate-400 mb-1">Stake</p>
+                      <p class="text-lg font-bold text-white"><%= number_to_currency(bet.amount, precision: 2) %></p>
+                    </div>
+                    
+                    <% if bet.status == 'won' %>
+                      <div class="text-center">
+                        <p class="text-xs text-slate-400 mb-1">Payout</p>
+                        <p class="text-lg font-bold text-green-400"><%= number_to_currency(bet.payout, precision: 2) %></p>
+                      </div>
+                      <div class="text-center">
+                        <p class="text-xs text-slate-400 mb-1">Profit</p>
+                        <p class="text-xl font-bold text-emerald-400">+<%= number_to_currency(bet.payout - bet.amount, precision: 2) %></p>
+                      </div>
+                    <% elsif bet.status == 'lost' %>
+                      <div class="text-center">
+                        <p class="text-xs text-slate-400 mb-1">Loss</p>
+                        <p class="text-xl font-bold text-red-400">-<%= number_to_currency(bet.amount, precision: 2) %></p>
+                      </div>
+                    <% else %>
+                      <div class="text-center">
+                        <p class="text-xs text-slate-400 mb-1">Potential Win</p>
+                        <p class="text-lg font-bold text-amber-400"><%= number_to_currency(bet.potential_winnings, precision: 2) %></p>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="mt-6 flex justify-center">
+            <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+          </div>
+        <% else %>
+          <div class="text-center py-12">
+            <p class="text-6xl mb-4">📊</p>
+            <p class="text-xl text-slate-400 mb-2">No bets found</p>
+            <p class="text-sm text-slate-500">Try adjusting your filters or <%= link_to "place your first bet", root_path, class: "text-green-400 hover:text-green-300" %></p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </main>
+</div>
+
+<style>
+  select {
+    background-image: none;
+  }
+  
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.6);
+    cursor: pointer;
+  }
+
+  .pagy-nav {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .pagy-nav .page {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    color: #94a3b8;
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(71, 85, 105, 0.5);
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .pagy-nav .page:hover:not(.active):not(.disabled) {
+    color: #10b981;
+    background: rgba(30, 41, 59, 0.8);
+    border-color: #10b981;
+  }
+
+  .pagy-nav .page.active {
+    color: white;
+    background: #10b981;
+    border-color: #10b981;
+  }
+
+  .pagy-nav .page.disabled {
+    color: #475569;
+    background: rgba(30, 41, 59, 0.3);
+    border-color: rgba(71, 85, 105, 0.3);
+    cursor: not-allowed;
+  }
+</style>

@@ -6,8 +6,8 @@ class Bet < ApplicationRecord
   validates :amount, numericality: { greater_than: 0 }
   validates :status, inclusion: { in: %w[pending won lost cancelled] }
 
-  before_create :deduct_from_balance
   after_update :process_payout, if: -> { saved_change_to_status? && won? }
+  after_update :broadcast_settlement, if: -> { saved_change_to_status? && (won? || lost?) }
 
   scope :pending, -> { where(status: "pending") }
   scope :won, -> { where(status: "won") }
@@ -18,18 +18,24 @@ class Bet < ApplicationRecord
     status == "won"
   end
 
-  private
-
-  def deduct_from_balance
-    if user.balance < amount
-      errors.add(:amount, "Insufficient balance")
-      throw(:abort)
-    end
-
-    user.update!(balance: user.balance - amount)
+  def lost?
+    status == "lost"
   end
+
+  private
 
   def process_payout
     user.update!(balance: user.balance + payout) if payout.present?
+  end
+
+  def broadcast_settlement
+    Turbo::StreamsChannel.broadcast_append_to(
+      "user_#{user_id}_notifications",
+      target: "notifications",
+      partial: "shared/bet_notification",
+      locals: { bet: self }
+    )
+  rescue => e
+    Rails.logger.error "Failed to broadcast settlement for bet #{id}: #{e.message}"
   end
 end

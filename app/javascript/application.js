@@ -153,7 +153,7 @@ window.placeBet = async function() {
       closeBetModal();
       
       const notification = document.createElement('div');
-      notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-4 rounded-lg shadow-xl z-50 transform transition-all duration-300';
+      notification.className = 'fixed top-20 left-4 right-4 md:left-auto md:right-4 md:max-w-md bg-green-500 text-white px-4 md:px-6 py-3 md:py-4 rounded-lg shadow-xl z-50 transform transition-all duration-300 text-sm md:text-base';
       notification.textContent = `Bet placed successfully! $${amount.toFixed(2)} on ${currentOddName}`;
       document.body.appendChild(notification);
       

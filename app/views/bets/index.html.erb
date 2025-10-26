@@ -1,21 +1,21 @@
 <div class="min-h-screen">
   <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 sticky top-0 z-50">
-    <div class="w-full px-8 py-4">
+    <div class="w-full px-4 md:px-8 py-4">
       <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-4">
-          <%= link_to root_path, class: "flex items-center space-x-4" do %>
-            <h1 class="text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+        <div class="flex items-center space-x-2 md:space-x-4">
+          <%= link_to root_path, class: "flex items-center space-x-2 md:space-x-4" do %>
+            <h1 class="text-xl md:text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
               ⚡ SportsEdge
             </h1>
           <% end %>
-          <span class="text-sm text-slate-400">Bet History</span>
+          <span class="text-xs md:text-sm text-slate-400">Bet History</span>
         </div>
-        <div class="flex items-center space-x-6">
+        <div class="flex items-center space-x-3 md:space-x-6">
           <div class="text-right">
             <p class="text-xs text-slate-400">Balance</p>
-            <p class="text-2xl font-bold text-green-400">$<%= number_with_precision(@user.balance, precision: 2) %></p>
+            <p class="text-lg md:text-2xl font-bold text-green-400"><%= number_to_currency(@user.balance, precision: 2) %></p>
           </div>
-          <div class="h-10 w-10 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full flex items-center justify-center text-white font-bold">
+          <div class="h-8 w-8 md:h-10 md:w-10 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base">
             <%= @user.email[0].upcase %>
           </div>
         </div>
@@ -23,58 +23,113 @@
     </div>
   </header>
 
-  <main class="w-full px-8 py-8">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-2xl font-bold text-white">My Bets</h2>
-      <%= link_to "← Back to Events", root_path, class: "text-green-400 hover:text-green-300 transition-colors" %>
+  <main class="w-full px-4 md:px-8 py-6 md:py-8">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-3">
+      <h2 class="text-xl md:text-2xl font-bold text-white">My Bets</h2>
+      <%= link_to "← Back to Events", root_path, class: "text-sm md:text-base text-green-400 hover:text-green-300 transition-colors" %>
+    </div>
+
+    <div class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-4 md:p-6 mb-6">
+      <h3 class="text-lg font-bold text-white mb-4">Statistics</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <p class="text-xs text-slate-500 mb-1">Total Bets</p>
+          <p class="text-xl md:text-2xl font-bold text-white"><%= @stats[:total_bets] %></p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 mb-1">Total Wagered</p>
+          <p class="text-xl md:text-2xl font-bold text-white"><%= number_to_currency(@stats[:total_wagered], precision: 2) %></p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 mb-1">Win Rate</p>
+          <p class="text-xl md:text-2xl font-bold text-green-400"><%= @stats[:win_rate] %>%</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 mb-1">Net Profit</p>
+          <p class="text-xl md:text-2xl font-bold <%= @stats[:net_profit] >= 0 ? 'text-green-400' : 'text-red-400' %>">
+            <%= number_to_currency(@stats[:net_profit], precision: 2) %>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-4 md:p-6 mb-6">
+      <h3 class="text-lg font-bold text-white mb-4">Filters</h3>
+      <%= form_with url: bets_path, method: :get, class: "grid grid-cols-1 md:grid-cols-4 gap-4" do |f| %>
+        <div>
+          <%= f.label :status, "Status", class: "block text-xs text-slate-400 mb-1" %>
+          <%= f.select :status, [ [ "All", "" ], [ "Pending", "pending" ], [ "Won", "won" ], [ "Lost", "lost" ], [ "Cancelled", "cancelled" ] ], { selected: params[:status] }, class: "w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :period, "Period", class: "block text-xs text-slate-400 mb-1" %>
+          <%= f.select :period, [ [ "All Time", "" ], [ "Today", "today" ], [ "This Week", "week" ], [ "This Month", "month" ] ], { selected: params[:period] }, class: "w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :sport, "Sport", class: "block text-xs text-slate-400 mb-1" %>
+          <%= f.select :sport, [ [ "All Sports", "" ], [ "Football", "football" ], [ "Basketball", "basketball" ], [ "Hockey", "hockey" ], [ "Baseball", "baseball" ] ], { selected: params[:sport] }, class: "w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm" %>
+        </div>
+
+        <div class="flex items-end">
+          <%= f.submit "Apply Filters", class: "w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold px-4 py-2 rounded-lg transition-all" %>
+        </div>
+      <% end %>
     </div>
 
     <% if @bets.any? %>
       <div class="space-y-4">
         <% @bets.each do |bet| %>
-          <div class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-6">
-            <div class="grid grid-cols-12 gap-6">
-              <div class="col-span-4">
-                <p class="text-xs text-slate-500 mb-1"><%= bet.created_at.strftime("%b %d, %Y %I:%M %p") %></p>
-                <p class="text-lg font-bold text-white"><%= bet.odd.market.event.home_team %> vs <%= bet.odd.market.event.away_team %></p>
-                <p class="text-sm text-slate-400"><%= bet.odd.market.event.sport.titleize %></p>
+          <div class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-4 md:p-6">
+            <div class="flex flex-col gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs text-slate-500 mb-1"><%= bet.created_at.strftime("%b %d, %Y %I:%M %p") %></p>
+                  <p class="text-base md:text-lg font-bold text-white break-words"><%= bet.odd.market.event.home_team %> vs <%= bet.odd.market.event.away_team %></p>
+                  <p class="text-sm text-slate-400 flex items-center gap-1.5">
+                    <span><%= sport_icon(bet.odd.market.event.sport) %></span>
+                    <%= bet.odd.market.event.sport.titleize %>
+                  </p>
+                </div>
+                <div class="flex-shrink-0">
+                  <% case bet.status %>
+                  <% when "pending" %>
+                    <span class="px-2 md:px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs font-medium whitespace-nowrap">Pending</span>
+                  <% when "won" %>
+                    <span class="px-2 md:px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-xs font-medium whitespace-nowrap">Won</span>
+                  <% when "lost" %>
+                    <span class="px-2 md:px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-xs font-medium whitespace-nowrap">Lost</span>
+                  <% when "cancelled" %>
+                    <span class="px-2 md:px-3 py-1 bg-slate-500/20 text-slate-400 rounded-full text-xs font-medium whitespace-nowrap">Cancelled</span>
+                  <% end %>
+                </div>
               </div>
 
-              <div class="col-span-3">
-                <p class="text-xs text-slate-500 mb-1">Market</p>
-                <p class="text-sm font-medium text-white"><%= bet.odd.market.market_type.gsub('_', ' ').titleize %></p>
-                <p class="text-sm text-green-400"><%= bet.odd.name %> @ <%= bet.odd.value.round(2) %></p>
-              </div>
-
-              <div class="col-span-2 text-right">
-                <p class="text-xs text-slate-500 mb-1">Amount</p>
-                <p class="text-lg font-bold text-white">$<%= number_with_precision(bet.amount, precision: 2) %></p>
-              </div>
-
-              <div class="col-span-2 text-right">
+              <div class="border-t border-slate-700/50 pt-3">
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                  <div>
+                    <p class="text-xs text-slate-500 mb-1">Market</p>
+                    <p class="text-sm font-medium text-white"><%= bet.odd.market.market_type.gsub('_', ' ').titleize %></p>
+                    <p class="text-sm text-green-400"><%= bet.odd.name %> @ <%= bet.odd.value.round(2) %></p>
+                  </div>
+                <div class="text-right">
+                  <p class="text-xs text-slate-500 mb-1">Amount</p>
+                  <p class="text-base md:text-lg font-bold text-white"><%= number_to_currency(bet.amount, precision: 2) %></p>
+                </div>
+                </div>
+                
+              <div class="flex items-center justify-between pt-3 border-t border-slate-700/30">
                 <% if bet.status == "won" %>
-                  <p class="text-xs text-slate-500 mb-1">Payout</p>
-                  <p class="text-lg font-bold text-green-400">$<%= number_with_precision(bet.payout || 0, precision: 2) %></p>
+                  <span class="text-xs text-slate-500">Payout</span>
+                  <span class="text-lg font-bold text-green-400">+<%= number_to_currency((bet.payout || 0) - bet.amount, precision: 2) %></span>
                 <% elsif bet.status == "lost" %>
-                  <p class="text-xs text-slate-500 mb-1">Payout</p>
-                  <p class="text-lg font-bold text-red-400">$0.00</p>
+                  <span class="text-xs text-slate-500">Payout</span>
+                  <span class="text-lg font-bold text-red-400"><%= number_to_currency(0, precision: 2) %></span>
                 <% else %>
-                  <p class="text-xs text-slate-500 mb-1">Potential Win</p>
-                  <p class="text-lg font-bold text-green-400">$<%= number_with_precision(bet.amount * bet.odd.value, precision: 2) %></p>
+                  <span class="text-xs text-slate-500">Potential Win</span>
+                  <span class="text-lg font-bold text-green-400"><%= number_to_currency(bet.amount * bet.odd.value, precision: 2) %></span>
                 <% end %>
               </div>
-
-              <div class="col-span-1 flex items-center justify-end">
-                <% case bet.status %>
-                <% when "pending" %>
-                  <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs font-medium">Pending</span>
-                <% when "won" %>
-                  <span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-xs font-medium">Won +$<%= number_with_precision((bet.payout || 0) - bet.amount, precision: 2) %></span>
-                <% when "lost" %>
-                  <span class="px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-xs font-medium">Lost</span>
-                <% when "cancelled" %>
-                  <span class="px-3 py-1 bg-slate-500/20 text-slate-400 rounded-full text-xs font-medium">Cancelled</span>
-                <% end %>
               </div>
             </div>
           </div>
@@ -84,6 +139,12 @@
       <div class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl p-12 text-center">
         <p class="text-slate-400 text-lg">No bets placed yet</p>
         <%= link_to "Start Betting →", root_path, class: "inline-block mt-4 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold rounded-lg transition-all duration-200 transform hover:scale-105" %>
+      </div>
+    <% end %>
+
+    <% if @bets.any? %>
+      <div class="mt-6 flex justify-center">
+        <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
       </div>
     <% end %>
   </main>

@@ -14,7 +14,7 @@
       </div>
       <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
         <p class="text-slate-400 text-sm mb-2">Total Platform Balance</p>
-        <p class="text-2xl font-bold text-green-400">$<%= number_with_precision(@total_balance, precision: 2) %></p>
+        <p class="text-2xl font-bold text-green-400"><%= number_to_currency(@total_balance, precision: 2) %></p>
       </div>
     </div>
 
@@ -30,6 +30,7 @@
               <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Won Bets</th>
               <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Winnings</th>
               <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Joined</th>
+              <th class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-700">
@@ -42,36 +43,50 @@
               %>
               <tr class="hover:bg-slate-900/30 transition-colors">
                 <td class="px-6 py-4">
-                  <div class="flex items-center gap-3">
+                  <%= link_to admin_user_path(user), class: "flex items-center gap-3" do %>
                     <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white font-bold">
                       <%= user.email[0].upcase %>
                     </div>
-                    <span class="text-sm font-semibold text-white"><%= user.email %></span>
-                  </div>
+                    <span class="text-sm font-semibold text-white hover:text-green-400 transition-colors"><%= user.email %></span>
+                  <% end %>
                 </td>
                 <td class="px-6 py-4">
-                  <span class="text-lg font-bold text-green-400">$<%= number_with_precision(user.balance, precision: 2) %></span>
+                  <span class="text-lg font-bold text-green-400"><%= number_to_currency(user.balance, precision: 2) %></span>
                 </td>
                 <td class="px-6 py-4 text-sm text-slate-300">
                   <%= total_bets %>
                 </td>
                 <td class="px-6 py-4 text-sm font-semibold text-slate-300">
-                  $<%= number_with_precision(total_wagered, precision: 2) %>
+                  <%= number_to_currency(total_wagered, precision: 2) %>
                 </td>
                 <td class="px-6 py-4 text-sm text-green-400">
                   <%= won_bets %>
                 </td>
                 <td class="px-6 py-4 text-sm font-semibold text-green-400">
-                  $<%= number_with_precision(total_winnings, precision: 2) %>
+                  <%= number_to_currency(total_winnings, precision: 2) %>
                 </td>
                 <td class="px-6 py-4 text-sm text-slate-400">
                   <%= time_ago_in_words(user.created_at) %> ago
+                </td>
+                <td class="px-6 py-4">
+                  <%= link_to admin_user_path(user), class: "inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg transition-colors" do %>
+                    View Details
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  <% end %>
                 </td>
               </tr>
             <% end %>
           </tbody>
         </table>
       </div>
+      
+      <% if @pagy.pages > 1 %>
+        <div class="px-6 py-4 border-t border-slate-700">
+          <%== pagy_nav(@pagy, link_extra: 'class="px-3 py-2 mx-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-sm transition-colors"', nav_extra: 'class="flex justify-center items-center gap-2"') %>
+        </div>
+      <% end %>
     </div>
   </main>
 </div>

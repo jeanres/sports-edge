@@ -1,46 +1,57 @@
-<div class="card hover:border-green-500/50 transition-all duration-300">
-  <div class="grid grid-cols-12 gap-6">
-    <div class="col-span-3">
-      <div class="flex items-center space-x-3 mb-4">
-        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider"><%= event.sport %></span>
+<div class="card hover:border-green-500/50 transition-all duration-300" id="<%= dom_id(event) %>">
+  <div class="flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-6">
+    <div class="lg:col-span-3">
+      <div class="flex flex-col space-y-2 mb-3 md:mb-4">
+        <div class="flex items-center space-x-2 md:space-x-3">
+          <span class="text-lg md:text-xl"><%= sport_icon(event.sport) %></span>
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider"><%= event.sport %></span>
+          <% if event.status == 'live' %>
+            <span class="live-badge text-xs md:text-sm">● LIVE</span>
+          <% else %>
+            <span class="text-xs text-slate-500"><%= event.start_time.strftime("%b %d, %I:%M %p") %></span>
+          <% end %>
+        </div>
         <% if event.status == 'live' %>
-          <span class="live-badge">● LIVE</span>
-        <% else %>
-          <span class="text-xs text-slate-500"><%= event.start_time.strftime("%b %d, %I:%M %p") %></span>
+          <div class="text-xs text-slate-500">
+            <div>Started: <span data-start-time="<%= event.start_time.iso8601 %>"></span></div>
+            <div>Ends: <span data-end-time="<%= (event.start_time + 2.hours).iso8601 %>"></span></div>
+          </div>
         <% end %>
       </div>
-      <%= link_to event_path(event), class: "block space-y-3 group" do %>
+      <%= link_to event_path(event), class: "block space-y-2 md:space-y-3 group" do %>
         <div class="flex items-center justify-between">
-          <span class="text-xl font-bold text-white group-hover:text-green-400 transition-colors"><%= event.home_team %></span>
+          <span class="text-base md:text-xl font-bold text-white group-hover:text-green-400 transition-colors"><%= event.home_team %></span>
           <% if event.status == 'live' %>
-            <span class="text-3xl font-bold text-green-400"><%= event.home_score %></span>
+            <%= turbo_frame_tag "#{dom_id(event)}_home_score" do %>
+              <span class="text-2xl md:text-3xl font-bold text-green-400"><%= event.home_score %></span>
+            <% end %>
+          <% elsif event.status == 'upcoming' %>
+            <span class="text-2xl md:text-3xl font-bold text-slate-600">0</span>
           <% end %>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-xl font-bold text-white group-hover:text-green-400 transition-colors"><%= event.away_team %></span>
+          <span class="text-base md:text-xl font-bold text-white group-hover:text-green-400 transition-colors"><%= event.away_team %></span>
           <% if event.status == 'live' %>
-            <span class="text-3xl font-bold text-green-400"><%= event.away_score %></span>
+            <%= turbo_frame_tag "#{dom_id(event)}_away_score" do %>
+              <span class="text-2xl md:text-3xl font-bold text-green-400"><%= event.away_score %></span>
+            <% end %>
+          <% elsif event.status == 'upcoming' %>
+            <span class="text-2xl md:text-3xl font-bold text-slate-600">0</span>
           <% end %>
         </div>
       <% end %>
     </div>
 
-    <div class="col-span-9 grid grid-cols-3 gap-6">
+    <div class="lg:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
       <% event.markets.each do |market| %>
-        <div>
-          <h4 class="text-sm font-semibold text-slate-300 mb-3 text-center"><%= market.name %></h4>
+        <div class="bg-slate-900/30 rounded-xl p-3 md:p-4 border border-slate-700/30">
+          <h4 class="text-xs md:text-sm font-bold text-slate-200 mb-3 text-center flex items-center justify-center gap-2">
+            <span class="text-base md:text-lg"><%= market_icon(market.market_type) %></span>
+            <%= market.name %>
+          </h4>
           <div class="grid grid-cols-<%= market.odds.count %> gap-2">
             <% market.odds.each do |odd| %>
-              <%= turbo_frame_tag dom_id(odd) do %>
-                <button 
-                  onclick="openBetModal(<%= odd.id %>, '<%= j odd.name %>', <%= odd.value %>, '<%= j event.home_team %> vs <%= j event.away_team %>')"
-                  class="odds-button <%= 'opacity-50 cursor-not-allowed' if odd.status != 'active' %>"
-                  <%= 'disabled' if odd.status != 'active' %>
-                >
-                  <div class="text-xs text-slate-300 mb-1 truncate"><%= odd.name %></div>
-                  <div class="text-2xl font-bold"><%= number_with_precision(odd.value, precision: 2) %></div>
-                </button>
-              <% end %>
+              <%= render "home/odd_button", odd: odd %>
             <% end %>
           </div>
         </div>

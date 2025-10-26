@@ -1,13 +1,25 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  market: one
-  name: MyString
-  value: 9.99
-  status: MyString
+live_lakers:
+  market: live_event_moneyline
+  name: Lakers
+  value: 2.10
+  status: active
 
-two:
-  market: two
-  name: MyString
-  value: 9.99
-  status: MyString
+live_heat:
+  market: live_event_moneyline
+  name: Heat
+  value: 1.85
+  status: active
+
+live_spread_lakers:
+  market: live_event_spread
+  name: Lakers -3.5
+  value: 1.90
+  status: active
+
+upcoming_patriots:
+  market: upcoming_event_moneyline
+  name: Patriots
+  value: 2.50
+  status: active

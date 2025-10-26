@@ -2,14 +2,14 @@
 
 one:
   user: one
-  odd: one
-  amount: 9.99
-  status: MyString
-  payout: 9.99
+  odd: live_lakers
+  amount: 10.0
+  status: pending
+  payout: 0
 
 two:
   user: two
-  odd: two
-  amount: 9.99
-  status: MyString
-  payout: 9.99
+  odd: live_heat
+  amount: 20.0
+  status: pending
+  payout: 0

@@ -1,0 +1,61 @@
+<%= render "admin/shared/header" %>
+
+<div class="w-full px-8 py-6">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-3xl font-bold text-white">Promotions</h2>
+    <%= link_to "Create Promotion", new_admin_promotion_path, class: "px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold rounded-lg transition-all shadow-lg hover:shadow-xl" %>
+  </div>
+
+  <% if @promotions.any? %>
+    <div class="grid gap-4">
+      <% @promotions.each do |promotion| %>
+        <div class="card p-6">
+          <div class="flex justify-between items-start">
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-2">
+                <h3 class="text-xl font-bold text-white"><%= promotion.title %></h3>
+                <% if promotion.active %>
+                  <% if Time.current.between?(promotion.start_date, promotion.end_date) %>
+                    <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full">Active</span>
+                  <% elsif Time.current < promotion.start_date %>
+                    <span class="px-3 py-1 bg-blue-500/20 text-blue-400 text-xs font-semibold rounded-full">Upcoming</span>
+                  <% else %>
+                    <span class="px-3 py-1 bg-slate-500/20 text-slate-400 text-xs font-semibold rounded-full">Expired</span>
+                  <% end %>
+                <% else %>
+                  <span class="px-3 py-1 bg-slate-500/20 text-slate-400 text-xs font-semibold rounded-full">Inactive</span>
+                <% end %>
+                <span class="px-3 py-1 bg-purple-500/20 text-purple-400 text-xs font-semibold rounded-full"><%= promotion.promotion_type.titleize %></span>
+              </div>
+              <p class="text-slate-400 text-sm mb-3"><%= promotion.description %></p>
+              <div class="flex gap-6 text-sm text-slate-400">
+                <% if promotion.min_deposit.present? %>
+                  <span>Min Deposit: <%= number_to_currency(promotion.min_deposit, precision: 2) %></span>
+                <% end %>
+                <% if promotion.bonus_percentage.present? %>
+                  <span>Bonus: <%= promotion.bonus_percentage %>%</span>
+                <% elsif promotion.bonus_amount.present? %>
+                  <span>Bonus: <%= number_to_currency(promotion.bonus_amount, precision: 2) %></span>
+                <% end %>
+                <% if promotion.max_bonus.present? %>
+                  <span>Max Bonus: <%= number_to_currency(promotion.max_bonus, precision: 2) %></span>
+                <% end %>
+                <span><%= promotion.start_date.strftime("%b %d") %> - <%= promotion.end_date.strftime("%b %d, %Y") %></span>
+                <span><%= promotion.user_promotions.count %> users claimed</span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <%= link_to "Edit", edit_admin_promotion_path(promotion), class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors" %>
+              <%= button_to "Delete", admin_promotion_path(promotion), method: :delete, data: { confirm: "Are you sure?" }, class: "px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors" %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="card p-12 text-center">
+      <p class="text-slate-400 text-lg mb-4">No promotions created yet</p>
+      <%= link_to "Create First Promotion", new_admin_promotion_path, class: "px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold rounded-lg transition-all inline-block" %>
+    </div>
+  <% end %>
+</div>

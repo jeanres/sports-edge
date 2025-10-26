@@ -1,0 +1,19 @@
+one:
+  name: "Test Feed 1"
+  api_url: "https://api.example.com/odds"
+  api_key: "test_key_123"
+  headers: {"Authorization": "Bearer token123"}
+  field_mappings: {"external_id": "id", "sport": "sport_key", "home_team": "home_team", "away_team": "away_team", "start_time": "commence_time"}
+  active: true
+  sync_frequency: 300
+  last_synced_at: 2025-10-24 08:00:00
+
+two:
+  name: "Test Feed 2"
+  api_url: "https://api.example.com/v2/sports"
+  api_key: "test_key_456"
+  headers: {}
+  field_mappings: {"external_id": "event_id", "sport": "sport", "home_team": "teams.home", "away_team": "teams.away", "start_time": "start_date"}
+  active: false
+  sync_frequency: 600
+  last_synced_at: null

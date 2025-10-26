@@ -1,5 +1,6 @@
 <button 
-  onclick="openBetModal(<%= odd.id %>, '<%= j odd.name %>', <%= odd.value %>, '<%= j event.home_team %> vs <%= j event.away_team %>')"
+  id="<%= dom_id(odd) %>"
+  onclick="addToBetSlip(<%= odd.id %>, 10); toggleBetSlip();"
   class="odds-button hover:scale-105 transition-transform <%= 'opacity-50 cursor-not-allowed' if odd.status != 'active' %>"
   <%= 'disabled' if odd.status != 'active' %>
 >

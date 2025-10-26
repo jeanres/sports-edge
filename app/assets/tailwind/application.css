@@ -15,21 +15,129 @@ body {
 
 .odds-button {
   @apply bg-slate-800 hover:bg-accent text-white font-bold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 hover:shadow-lg;
+  position: relative;
+  overflow: hidden;
+}
+
+.odds-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.4);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.odds-button:hover::before {
+  width: 300px;
+  height: 300px;
 }
 
 .card {
   @apply bg-slate-800/50 backdrop-blur-sm rounded-xl p-6 shadow-xl border border-slate-700/50;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  border-color: rgba(16, 185, 129, 0.3);
 }
 
 .live-badge {
   @apply bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse;
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
 }
 
 @keyframes odds-flash {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; background-color: rgba(16, 185, 129, 0.2); }
+  0% { 
+    transform: scale(1);
+    background-color: rgba(16, 185, 129, 0.8);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+  }
+  50% { 
+    transform: scale(1.05);
+    background-color: rgba(16, 185, 129, 1);
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.8);
+  }
+  100% { 
+    transform: scale(1);
+    background-color: transparent;
+    box-shadow: none;
+  }
 }
 
 .odds-update {
-  animation: odds-flash 0.5s ease-in-out;
+  animation: odds-flash 0.6s ease-in-out;
+}
+
+@keyframes score-pulse {
+  0%, 100% { 
+    transform: scale(1);
+    color: #10b981;
+  }
+  50% { 
+    transform: scale(1.1);
+    color: #34d399;
+    text-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+  }
+}
+
+.score-update {
+  animation: score-pulse 0.5s ease-in-out;
+}
+
+@keyframes slide-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in-up 0.5s ease-out;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.loading-shimmer {
+  background: linear-gradient(90deg, 
+    rgba(30, 41, 59, 0.3) 0%, 
+    rgba(51, 65, 85, 0.5) 50%, 
+    rgba(30, 41, 59, 0.3) 100%);
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}
+
+@keyframes balance-update {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+    color: #fbbf24;
+    text-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.balance-flash {
+  animation: balance-update 0.6s ease-in-out;
 }

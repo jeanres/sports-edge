@@ -1,11 +1,16 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  event: one
-  name: MyString
-  market_type: MyString
+live_event_moneyline:
+  event: live_event
+  name: Moneyline
+  market_type: moneyline
 
-two:
-  event: two
-  name: MyString
-  market_type: MyString
+live_event_spread:
+  event: live_event
+  name: Spread
+  market_type: spread
+
+upcoming_event_moneyline:
+  event: upcoming_event
+  name: Moneyline
+  market_type: moneyline
