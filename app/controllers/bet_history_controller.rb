@@ -1,6 +1,5 @@
 class BetHistoryController < ApplicationController
   def index
-    @user = User.first
     @bets = @user.bets.includes(odd: { market: :event }).order(created_at: :desc)
 
     filter_by_date_range
@@ -14,7 +13,6 @@ class BetHistoryController < ApplicationController
   end
 
   def export
-    @user = User.first
     @bets = @user.bets.includes(odd: { market: :event }).order(created_at: :desc)
 
     filter_by_date_range

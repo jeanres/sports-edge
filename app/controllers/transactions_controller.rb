@@ -1,11 +1,9 @@
 class TransactionsController < ApplicationController
   def index
-    @user = User.first
     @transactions = @user.transactions.order(created_at: :desc)
   end
 
   def new
-    @user = User.first
     @transaction = Transaction.new
     @promotions = Promotion.active
       .where(promotion_type: "deposit_bonus")
@@ -13,7 +11,6 @@ class TransactionsController < ApplicationController
   end
 
   def create
-    @user = User.first
     @transaction = @user.transactions.build(transaction_params)
     @transaction.status = "completed"
 

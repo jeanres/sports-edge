@@ -1,6 +1,4 @@
 class SettingsController < ApplicationController
-  before_action :set_user
-
   def show
     @stats = {
       total_bets_today: @user.total_bets_today,
@@ -31,10 +29,6 @@ class SettingsController < ApplicationController
   end
 
   private
-
-  def set_user
-    @user = User.first
-  end
 
   def user_params
     params.require(:user).permit(

@@ -1,6 +1,5 @@
 class BetsController < ApplicationController
   def index
-    @user = User.first
     bets = @user.bets.includes(odd: { market: :event })
 
     bets = filter_by_status(bets)

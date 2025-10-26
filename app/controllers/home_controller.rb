@@ -1,7 +1,5 @@
 class HomeController < ApplicationController
   def index
-    @user = User.first
-
     @live_events = Event.live.includes(markets: :odds).order(start_time: :desc)
     @upcoming_events = Event.upcoming.includes(markets: :odds)
 

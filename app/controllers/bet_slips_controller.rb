@@ -1,5 +1,4 @@
 class BetSlipsController < ApplicationController
-  before_action :set_user
   before_action :set_bet_slip
 
   def show
@@ -75,10 +74,6 @@ class BetSlipsController < ApplicationController
   end
 
   private
-
-  def set_user
-    @user = User.first
-  end
 
   def set_bet_slip
     @bet_slip = @user.active_bet_slip
