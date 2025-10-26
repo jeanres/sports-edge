@@ -125,17 +125,19 @@
     const withdrawRadio = document.querySelector('input[type="radio"][value="withdraw"]');
     const promotionSection = document.getElementById('promotion-section');
     
-    function togglePromotionSection() {
-      if (depositRadio.checked) {
-        promotionSection.style.display = 'block';
-      } else {
-        promotionSection.style.display = 'none';
+    if (promotionSection) {
+      function togglePromotionSection() {
+        if (depositRadio.checked) {
+          promotionSection.style.display = 'block';
+        } else {
+          promotionSection.style.display = 'none';
+        }
       }
+      
+      depositRadio.addEventListener('change', togglePromotionSection);
+      withdrawRadio.addEventListener('change', togglePromotionSection);
+      
+      togglePromotionSection();
     }
-    
-    depositRadio.addEventListener('change', togglePromotionSection);
-    withdrawRadio.addEventListener('change', togglePromotionSection);
-    
-    togglePromotionSection();
   });
 </script>

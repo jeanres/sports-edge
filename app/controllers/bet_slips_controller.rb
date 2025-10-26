@@ -16,7 +16,13 @@ class BetSlipsController < ApplicationController
   end
 
   def add_item
-    odd = Odd.find(params[:odd_id])
+    odd = Odd.find_by(id: params[:odd_id])
+    
+    unless odd
+      render json: { success: false, errors: ["Odds not found"] }, status: :not_found
+      return
+    end
+    
     stake = params[:stake].to_f || 10.0
 
     item = @bet_slip.bet_slip_items.find_or_initialize_by(odd: odd)
@@ -27,6 +33,9 @@ class BetSlipsController < ApplicationController
     else
       render json: { success: false, errors: item.errors.full_messages }, status: :unprocessable_entity
     end
+  rescue => e
+    Rails.logger.error "Error adding to bet slip: #{e.message}"
+    render json: { success: false, errors: [e.message] }, status: :unprocessable_entity
   end
 
   def remove_item
