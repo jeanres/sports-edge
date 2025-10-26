@@ -10,4 +10,17 @@ namespace :sports_feed do
     SportsFeedService.generate_upcoming_events(count: 10)
     puts "Generated 10 upcoming events"
   end
+
+  desc "Clear all events"
+  task clear: :environment do
+    puts "Clearing all events..."
+    BetSlipItem.delete_all
+    BetSlip.delete_all
+    Bet.delete_all
+    Odd.delete_all
+    Market.delete_all
+    Event.delete_all
+    puts "Cleared all events, markets, and odds"
+    puts "Total events: #{Event.count}"
+  end
 end
