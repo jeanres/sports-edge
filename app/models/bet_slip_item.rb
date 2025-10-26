@@ -4,12 +4,13 @@ class BetSlipItem < ApplicationRecord
 
   validates :stake, numericality: { greater_than: 0 }
   validates :odd_id, uniqueness: { scope: :bet_slip_id }
+  validates :odd_value, presence: true
 
-  before_create :set_odd_value
+  before_validation :set_odd_value
 
   private
 
   def set_odd_value
-    self.odd_value = odd.value
+    self.odd_value = odd.value if odd
   end
 end
