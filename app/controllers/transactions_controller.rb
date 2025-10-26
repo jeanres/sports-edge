@@ -45,7 +45,9 @@ class TransactionsController < ApplicationController
 
     if promo_error
       @transaction.errors.add(:base, promo_error)
-      @promotions = Promotion.active.where(promotion_type: "deposit_bonus")
+      @promotions = Promotion.active
+        .where(promotion_type: "deposit_bonus")
+        .where.not(id: @user.user_promotions.select(:promotion_id))
       render :new, status: :unprocessable_entity
       return
     end
@@ -72,7 +74,9 @@ class TransactionsController < ApplicationController
 
         redirect_to transactions_path, notice: "#{@transaction.transaction_type.titleize} successful! Reference: #{@transaction.reference_number}#{bonus_amount > 0 ? " (Bonus: #{helpers.number_to_currency(bonus_amount)})" : ""}"
       else
-        @promotions = Promotion.active.where(promotion_type: "deposit_bonus")
+        @promotions = Promotion.active
+          .where(promotion_type: "deposit_bonus")
+          .where.not(id: @user.user_promotions.select(:promotion_id))
         render :new, status: :unprocessable_entity
       end
     end
