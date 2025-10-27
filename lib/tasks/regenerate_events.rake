@@ -4,6 +4,8 @@ namespace :sports do
     puts "Clearing old events, markets, odds, and bets..."
     
     # Delete in correct order to respect foreign key constraints
+    BetSlipItem.delete_all
+    BetSlip.delete_all
     Bet.delete_all
     Odd.delete_all
     Market.delete_all
