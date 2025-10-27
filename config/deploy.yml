@@ -24,12 +24,9 @@ servers:
 #   app_port: 80
 
 # Credentials for your image host.
-# Kamal will start its own local registry automatically during build
-# registry:
-#   server: localhost:5000
-#   username: my-user
-#   password:
-#     - KAMAL_REGISTRY_PASSWORD
+ç# Using Kamal's built-in registry on the server
+registry:
+  server: localhost:5555
 
 # Configure builder setup.
 builder:
