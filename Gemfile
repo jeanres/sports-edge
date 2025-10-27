@@ -69,4 +69,4 @@ gem "tailwindcss-rails", "~> 4.3"
 gem "pagy"
 
 gem "http", "~> 5.3", group: :test
-gem "webmock", "~> 3.25", group: :test
+gem "webmock", "~> 3.26", group: :test
