@@ -12,11 +12,21 @@ class SportsFeedService
       sport = SPORTS.sample
       teams = TEAMS[sport].sample(2)
 
+      # Generate events spread over the next 7 days
+      # First few events are sooner (next few hours), rest spread over coming days
+      if i < 3
+        # Next 2-8 hours
+        start_time = (2 + i * 2).hours.from_now + rand(0..30).minutes
+      else
+        # Over the next 1-7 days
+        start_time = rand(1..7).days.from_now + rand(0..23).hours + rand(0..59).minutes
+      end
+
       event = Event.create!(
         sport: sport,
         home_team: teams[0],
         away_team: teams[1],
-        start_time: (i * 2).hours.from_now + rand(1..60).minutes,
+        start_time: start_time,
         status: "upcoming",
         home_score: 0,
         away_score: 0
