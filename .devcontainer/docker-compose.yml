@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    networks:
+      - sports-edge-dev
+    depends_on:
+      - db
+      - redis
+    env_file:
+      - .env.development
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/sports_edge_development
+      REDIS_URL: redis://redis:6379/0
+      RAILS_ENV: development
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: sports_edge_development
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    networks:
+      - sports-edge-dev
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - sports-edge-dev
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres-data:
+
+networks:
+  sports-edge-dev:
