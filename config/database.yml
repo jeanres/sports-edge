@@ -30,17 +30,41 @@ test:
 # is mounted as a persistent Docker volume in config/deploy.yml.
 production:
   primary:
-    <<: *default
-    database: storage/production.sqlite3
+    adapter: postgresql
+    encoding: unicode
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+    database: <%= ENV.fetch("DATABASE_NAME") { "sports_edge_production" } %>
+    username: <%= ENV.fetch("DATABASE_USER") { "sports_edge" } %>
+    password: <%= ENV.fetch("DATABASE_PASSWORD") %>
+    host: <%= ENV.fetch("DATABASE_HOST") { "localhost" } %>
+    port: <%= ENV.fetch("DATABASE_PORT") { 5432 } %>
   cache:
-    <<: *default
-    database: storage/production_cache.sqlite3
+    adapter: postgresql
+    encoding: unicode
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+    database: <%= ENV.fetch("DATABASE_NAME") { "sports_edge_production" } %>_cache
+    username: <%= ENV.fetch("DATABASE_USER") { "sports_edge" } %>
+    password: <%= ENV.fetch("DATABASE_PASSWORD") %>
+    host: <%= ENV.fetch("DATABASE_HOST") { "localhost" } %>
+    port: <%= ENV.fetch("DATABASE_PORT") { 5432 } %>
     migrations_paths: db/cache_migrate
   queue:
-    <<: *default
-    database: storage/production_queue.sqlite3
+    adapter: postgresql
+    encoding: unicode
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+    database: <%= ENV.fetch("DATABASE_NAME") { "sports_edge_production" } %>_queue
+    username: <%= ENV.fetch("DATABASE_USER") { "sports_edge" } %>
+    password: <%= ENV.fetch("DATABASE_PASSWORD") %>
+    host: <%= ENV.fetch("DATABASE_HOST") { "localhost" } %>
+    port: <%= ENV.fetch("DATABASE_PORT") { 5432 } %>
     migrations_paths: db/queue_migrate
   cable:
-    <<: *default
-    database: storage/production_cable.sqlite3
+    adapter: postgresql
+    encoding: unicode
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+    database: <%= ENV.fetch("DATABASE_NAME") { "sports_edge_production" } %>_cable
+    username: <%= ENV.fetch("DATABASE_USER") { "sports_edge" } %>
+    password: <%= ENV.fetch("DATABASE_PASSWORD") %>
+    host: <%= ENV.fetch("DATABASE_HOST") { "localhost" } %>
+    port: <%= ENV.fetch("DATABASE_PORT") { 5432 } %>
     migrations_paths: db/cable_migrate
