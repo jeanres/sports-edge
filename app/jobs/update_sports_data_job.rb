@@ -31,9 +31,11 @@ class UpdateSportsDataJob < ApplicationJob
   end
 
   def cleanup_old_cable_messages
-    ActiveRecord::Base.connected_to(role: :writing, shard: :cable) do
-      SolidCable::Message.where("created_at < ?", 30.seconds.ago).delete_all
-    end
+    return unless defined?(SolidCable::Message)
+    
+    SolidCable::Message.where("created_at < ?", 30.seconds.ago).delete_all
+  rescue ActiveRecord::ConnectionNotEstablished => e
+    Rails.logger.debug "Cable database not accessible from job worker: #{e.message}"
   rescue => e
     Rails.logger.error "Failed to cleanup cable messages: #{e.message}"
   end
@@ -51,31 +53,41 @@ class UpdateSportsDataJob < ApplicationJob
 
   def broadcast_score_updates(live_events)
     live_events.each do |event|
+      next unless event.id.present?
+      
       [ "home", "away" ].each do |team|
+        target_id = "event_#{event.id}_#{team}_score"
+        score = event.public_send("#{team}_score")
+        
         Turbo::StreamsChannel.broadcast_update_to(
           "sports_updates",
-          target: "#{ActionView::RecordIdentifier.dom_id(event)}_#{team}_score",
-          partial: "home/score",
-          locals: { score: event.public_send("#{team}_score") }
+          target: target_id,
+          html: %(<span class="text-2xl md:text-3xl font-bold text-green-400">#{score}</span>)
         )
       end
     end
   rescue => e
-    Rails.logger.error "Failed to broadcast score updates: #{e.message}"
+    Rails.logger.error "Failed to broadcast score updates: #{e.message}\n#{e.backtrace.first(5).join("\n")}"
   end
 
   def broadcast_odds_updates(live_events)
-    odds_to_broadcast = live_events.flat_map { |event| event.markets.flat_map(&:odds) }
+    odds_to_broadcast = live_events.flat_map { |event| event.markets.flat_map(&:odds) }.compact
 
     odds_to_broadcast.each do |odd|
-      Turbo::StreamsChannel.broadcast_replace_to(
-        "sports_updates",
-        target: ActionView::RecordIdentifier.dom_id(odd),
+      next unless odd.id.present?
+      
+      ApplicationController.render(
         partial: "home/odd_button",
         locals: { odd: odd }
-      )
+      ).then do |html|
+        Turbo::StreamsChannel.broadcast_replace_to(
+          "sports_updates",
+          target: "odd_#{odd.id}",
+          html: html
+        )
+      end
     end
   rescue => e
-    Rails.logger.error "Failed to broadcast odds updates: #{e.message}"
+    Rails.logger.error "Failed to broadcast odds updates: #{e.message}\n#{e.backtrace.first(5).join("\n")}"
   end
 end
