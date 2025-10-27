@@ -24,7 +24,7 @@ servers:
 #   app_port: 80
 
 # Credentials for your image host.
-ç# Using Kamal's built-in registry on the server
+# Using Kamal's built-in registry on the server
 registry:
   server: localhost:5555
 
